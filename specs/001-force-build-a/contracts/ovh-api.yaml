@@ -1,0 +1,377 @@
+openapi: 3.0.3
+info:
+  title: OVH Object Storage API Contract
+  description: Contract tests for OVH S3-compatible Object Storage operations used by Syncage
+  version: 1.0.0
+  contact:
+    name: Syncage Project
+servers:
+  - url: https://s3.{region}.cloud.ovh.net
+    variables:
+      region:
+        default: gra
+        enum:
+          - gra
+          - bhs
+          - de
+          - uk
+          - ca
+paths:
+  /{container}:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: List objects in container
+      operationId: listObjects
+      parameters:
+        - name: prefix
+          in: query
+          schema:
+            type: string
+        - name: marker
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object list
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ListBucketResult'
+        '403':
+          description: Forbidden (invalid credentials)
+        '404':
+          description: Container not found
+
+  /{container}/{key}:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Upload object (single-part)
+      operationId: putObject
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      parameters:
+        - name: x-amz-meta-mtime
+          in: header
+          schema:
+            type: string
+            description: File modification time (RFC3339)
+        - name: x-amz-meta-ctime
+          in: header
+          schema:
+            type: string
+            description: File creation time (RFC3339)
+        - name: x-amz-storage-class
+          in: header
+          schema:
+            type: string
+            enum: [STANDARD, COLD_ARCHIVE]
+      responses:
+        '200':
+          description: Upload successful
+          headers:
+            ETag:
+              schema:
+                type: string
+                description: Object ETag for verification
+        '403':
+          description: Forbidden
+        '503':
+          description: Service unavailable (rate limited)
+
+    get:
+      summary: Download object
+      operationId: getObject
+      responses:
+        '200':
+          description: Object content
+          headers:
+            ETag:
+              schema:
+                type: string
+            x-amz-meta-mtime:
+              schema:
+                type: string
+            x-amz-meta-ctime:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found
+
+    head:
+      summary: Get object metadata
+      operationId: headObject
+      responses:
+        '200':
+          description: Object metadata
+          headers:
+            ETag:
+              schema:
+                type: string
+            Content-Length:
+              schema:
+                type: integer
+            x-amz-meta-mtime:
+              schema:
+                type: string
+        '404':
+          description: Object not found
+
+  /{container}/{key}?uploads:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Initiate multipart upload
+      operationId: createMultipartUpload
+      parameters:
+        - name: uploads
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ['']
+      responses:
+        '200':
+          description: Multipart upload initiated
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/InitiateMultipartUploadResult'
+
+  /{container}/{key}?partNumber={partNumber}&uploadId={uploadId}:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: partNumber
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10000
+      - name: uploadId
+        in: query
+        required: true
+        schema:
+          type: string
+    put:
+      summary: Upload part
+      operationId: uploadPart
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Part uploaded
+          headers:
+            ETag:
+              schema:
+                type: string
+                description: Part ETag for completion
+        '404':
+          description: Upload ID not found
+
+  /{container}/{key}?uploadId={uploadId}:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: uploadId
+        in: query
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Complete multipart upload
+      operationId: completeMultipartUpload
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/CompleteMultipartUpload'
+      responses:
+        '200':
+          description: Multipart upload completed
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CompleteMultipartUploadResult'
+
+    delete:
+      summary: Abort multipart upload
+      operationId: abortMultipartUpload
+      responses:
+        '204':
+          description: Upload aborted
+
+  /{container}/{key}?storage-class=COLD_ARCHIVE:
+    parameters:
+      - name: container
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: storage-class
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [COLD_ARCHIVE]
+    put:
+      summary: Move object to Cold Archive tier
+      operationId: changeTierToCold
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/CopyObjectRequest'
+      responses:
+        '200':
+          description: Tier change initiated
+        '404':
+          description: Object not found
+
+components:
+  schemas:
+    ListBucketResult:
+      type: object
+      properties:
+        Name:
+          type: string
+        Contents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Object'
+
+    Object:
+      type: object
+      properties:
+        Key:
+          type: string
+        Size:
+          type: integer
+        ETag:
+          type: string
+        LastModified:
+          type: string
+          format: date-time
+        StorageClass:
+          type: string
+
+    InitiateMultipartUploadResult:
+      type: object
+      properties:
+        Bucket:
+          type: string
+        Key:
+          type: string
+        UploadId:
+          type: string
+
+    CompleteMultipartUpload:
+      type: object
+      properties:
+        Part:
+          type: array
+          items:
+            type: object
+            properties:
+              PartNumber:
+                type: integer
+              ETag:
+                type: string
+
+    CompleteMultipartUploadResult:
+      type: object
+      properties:
+        Location:
+          type: string
+        Bucket:
+          type: string
+        Key:
+          type: string
+        ETag:
+          type: string
+
+    CopyObjectRequest:
+      type: object
+      properties:
+        CopySource:
+          type: string
+          description: /{container}/{key}
+        StorageClass:
+          type: string
+          enum: [COLD_ARCHIVE]
+
+  securitySchemes:
+    awsSignatureV4:
+      type: http
+      scheme: bearer
+      description: AWS Signature Version 4 authentication
+
+security:
+  - awsSignatureV4: []
