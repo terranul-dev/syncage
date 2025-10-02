@@ -66,14 +66,14 @@
 - [X] **T014** [P] Contract test for Vault KMS key retrieval in `tests/contract/kms_vault_test.go`
 
 ### Integration Tests [P] - All Parallel (from quickstart.md)
-- [ ] **T015** [P] Integration test: Create and execute archive plan workflow in `tests/integration/archive_workflow_test.go`
-- [ ] **T016** [P] Integration test: Resumable upload after interruption in `tests/integration/resume_test.go`
-- [ ] **T017** [P] Integration test: Cold tier migration (copy and move modes) in `tests/integration/coldtier_test.go`
-- [ ] **T018** [P] Integration test: Encryption with external KMS in `tests/integration/encryption_test.go`
-- [ ] **T019** [P] Integration test: Selective archival with glob filters in `tests/integration/filtering_test.go`
-- [ ] **T020** [P] Integration test: Graceful cancellation with state preservation in `tests/integration/cancellation_test.go`
-- [ ] **T021** [P] Integration test: Error handling with retry and backoff in `tests/integration/error_retry_test.go`
-- [ ] **T022** [P] Integration test: CLI non-interactive JSON output mode in `tests/integration/cli_json_test.go`
+- [X] **T015** [P] Integration test: Create and execute archive plan workflow in `tests/integration/archive_workflow_test.go`
+- [X] **T016** [P] Integration test: Resumable upload after interruption in `tests/integration/resume_test.go`
+- [X] **T017** [P] Integration test: Cold tier migration (copy and move modes) in `tests/integration/coldtier_test.go`
+- [X] **T018** [P] Integration test: Encryption with external KMS in `tests/integration/encryption_test.go`
+- [X] **T019** [P] Integration test: Selective archival with glob filters in `tests/integration/filtering_test.go`
+- [X] **T020** [P] Integration test: Graceful cancellation with state preservation in `tests/integration/cancellation_test.go`
+- [X] **T021** [P] Integration test: Error handling with retry and backoff in `tests/integration/error_retry_test.go`
+- [X] **T022** [P] Integration test: CLI non-interactive JSON output mode in `tests/integration/cli_json_test.go`
 
 ---
 
