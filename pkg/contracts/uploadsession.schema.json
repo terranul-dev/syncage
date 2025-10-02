@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UploadSession",
+  "description": "Schema for upload session state files",
+  "type": "object",
+  "required": ["schema_version", "id", "plan_id", "started_at", "status", "total_files", "total_bytes", "uploaded_files", "uploaded_bytes", "failed_files", "skipped_files"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "plan_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Reference to parent ArchivePlan"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["scanning", "uploading", "paused", "completed", "failed"]
+    },
+    "total_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "uploaded_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "uploaded_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "skipped_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "file_entries_path": {
+      "type": "string",
+      "description": "Path to NDJSON file containing FileEntry records (for large sessions)"
+    },
+    "error_log": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SessionError"
+      }
+    }
+  },
+  "definitions": {
+    "SessionError": {
+      "type": "object",
+      "required": ["timestamp", "error_code", "error_message", "retry_attempted"],
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "file_path": {
+          "type": ["string", "null"]
+        },
+        "error_code": {
+          "type": "string",
+          "pattern": "^[A-Z_]+$",
+          "description": "Machine-readable error identifier (e.g., NETWORK_TIMEOUT)"
+        },
+        "error_message": {
+          "type": "string"
+        },
+        "retry_attempted": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

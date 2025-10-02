@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ArchivePlan",
+  "description": "Schema for archive plan configuration files",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "created_at", "updated_at", "source_dirs", "destination", "options", "status"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "File format version for migration support"
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique plan identifier"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "User-friendly plan name"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Plan creation timestamp (RFC3339)"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last modification timestamp (RFC3339)"
+    },
+    "source_dirs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/SourceDirectory"
+      },
+      "description": "Directories to archive"
+    },
+    "destination": {
+      "$ref": "#/definitions/OVHDestination",
+      "description": "Target OVH Object Storage configuration"
+    },
+    "options": {
+      "$ref": "#/definitions/ArchiveOptions",
+      "description": "Encryption, chunking, concurrency settings"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "paused", "archived"],
+      "description": "Current plan status"
+    }
+  },
+  "definitions": {
+    "SourceDirectory": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute filesystem path"
+        },
+        "include_patterns": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": ["*"],
+          "description": "Glob patterns for inclusion"
+        },
+        "exclude_patterns": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": [],
+          "description": "Glob patterns for exclusion"
+        },
+        "follow_symlinks": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to follow symbolic links"
+        },
+        "recursive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to recurse subdirectories"
+        }
+      }
+    },
+    "OVHDestination": {
+      "type": "object",
+      "required": ["region", "container_name", "endpoint", "auth_method"],
+      "properties": {
+        "region": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}[0-9]?$",
+          "description": "OVH region code (e.g., GRA, BHS, DE)"
+        },
+        "container_name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$",
+          "description": "Bucket/container name (3-63 chars, lowercase)"
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "OVH S3 endpoint URL (HTTPS required)"
+        },
+        "auth_method": {
+          "type": "string",
+          "enum": ["env_vars", "config_file"],
+          "description": "Credential source"
+        },
+        "prefix": {
+          "type": "string",
+          "default": "",
+          "description": "Object key prefix"
+        },
+        "storage_class": {
+          "type": "string",
+          "enum": ["STANDARD", "COLD_ARCHIVE"],
+          "default": "STANDARD",
+          "description": "Initial storage class"
+        }
+      }
+    },
+    "ArchiveOptions": {
+      "type": "object",
+      "properties": {
+        "encryption_enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to encrypt files"
+        },
+        "kms_provider": {
+          "type": "string",
+          "description": "Key management service identifier"
+        },
+        "kms_endpoint": {
+          "type": "string",
+          "format": "uri",
+          "description": "KMS service URL"
+        },
+        "chunk_threshold_bytes": {
+          "type": "integer",
+          "minimum": 5242880,
+          "default": 104857600,
+          "description": "File size threshold for chunking (default 100MB)"
+        },
+        "chunk_size_bytes": {
+          "type": "integer",
+          "minimum": 5242880,
+          "maximum": 5368709120,
+          "default": 104857600,
+          "description": "Chunk size for multipart uploads (5MB-5GB)"
+        },
+        "max_concurrent_uploads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 4,
+          "description": "Parallel upload limit"
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 3,
+          "description": "Retry attempts per chunk"
+        },
+        "verify_etags": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable ETag verification"
+        },
+        "preserve_timestamps": {
+          "type": "boolean",
+          "default": true,
+          "description": "Store mtime/ctime as metadata"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": false,
+          "description": "Preview mode without actual upload"
+        }
+      },
+      "if": {
+        "properties": {"encryption_enabled": {"const": true}}
+      },
+      "then": {
+        "required": ["kms_provider", "kms_endpoint"]
+      }
+    }
+  }
+}

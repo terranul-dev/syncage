@@ -43,12 +43,12 @@
 ---
 
 ## Phase 3.1: Setup & Project Structure
-- [ ] **T001** Initialize Go module with `go mod init github.com/yourusername/syncage` at repository root
-- [ ] **T002** [P] Create directory structure per plan.md: `cmd/syncage/`, `internal/{archiveplan,uploader,ovhclient,encryption,filescan,progress,tui}/`, `pkg/contracts/`, `tests/{contract,integration,testdata}/`, `docs/`
-- [ ] **T003** [P] Install core dependencies: `go get github.com/charmbracelet/bubbletea github.com/charmbracelet/lipgloss github.com/charmbracelet/bubbles github.com/aws/aws-sdk-go-v2 github.com/ovh/go-ovh github.com/hashicorp/vault/api github.com/adrg/xdg github.com/spf13/cobra github.com/spf13/viper github.com/stretchr/testify`
-- [ ] **T004** [P] Configure golangci-lint with `.golangci.yml`: enable gofmt, govet, errcheck, staticcheck, gosec
-- [ ] **T005** [P] Create Makefile with targets: `build`, `test`, `lint`, `run`, `clean`
-- [ ] **T006** [P] Copy JSON schemas from `specs/001-force-build-a/contracts/` to `pkg/contracts/`
+- [X] **T001** Initialize Go module with `go mod init github.com/yourusername/syncage` at repository root
+- [X] **T002** [P] Create directory structure per plan.md: `cmd/syncage/`, `internal/{archiveplan,uploader,ovhclient,encryption,filescan,progress,tui}/`, `pkg/contracts/`, `tests/{contract,integration,testdata}/`, `docs/`
+- [X] **T003** [P] Install core dependencies: `go get github.com/charmbracelet/bubbletea github.com/charmbracelet/lipgloss github.com/charmbracelet/bubbles github.com/aws/aws-sdk-go-v2 github.com/ovh/go-ovh github.com/hashicorp/vault/api github.com/adrg/xdg github.com/spf13/cobra github.com/spf13/viper github.com/stretchr/testify`
+- [X] **T004** [P] Configure golangci-lint with `.golangci.yml`: enable gofmt, govet, errcheck, staticcheck, gosec
+- [X] **T005** [P] Create Makefile with targets: `build`, `test`, `lint`, `run`, `clean`
+- [X] **T006** [P] Copy JSON schemas from `specs/001-force-build-a/contracts/` to `pkg/contracts/`
 
 ---
 
@@ -56,14 +56,14 @@
 **CRITICAL: These tests MUST be written and MUST FAIL before ANY implementation**
 
 ### Contract Tests [P] - All Parallel
-- [ ] **T007** [P] Contract test for OVH S3 ListObjects operation in `tests/contract/ovh_list_test.go`
-- [ ] **T008** [P] Contract test for OVH S3 PutObject (single-part upload) in `tests/contract/ovh_put_test.go`
-- [ ] **T009** [P] Contract test for OVH S3 InitiateMultipartUpload in `tests/contract/ovh_multipart_init_test.go`
-- [ ] **T010** [P] Contract test for OVH S3 UploadPart in `tests/contract/ovh_upload_part_test.go`
-- [ ] **T011** [P] Contract test for OVH S3 CompleteMultipartUpload in `tests/contract/ovh_complete_multipart_test.go`
-- [ ] **T012** [P] Contract test for OVH S3 HeadObject (ETag verification) in `tests/contract/ovh_head_test.go`
-- [ ] **T013** [P] Contract test for OVH Cold Tier migration in `tests/contract/ovh_coldtier_test.go`
-- [ ] **T014** [P] Contract test for Vault KMS key retrieval in `tests/contract/kms_vault_test.go`
+- [X] **T007** [P] Contract test for OVH S3 ListObjects operation in `tests/contract/ovh_list_test.go`
+- [X] **T008** [P] Contract test for OVH S3 PutObject (single-part upload) in `tests/contract/ovh_put_test.go`
+- [X] **T009** [P] Contract test for OVH S3 InitiateMultipartUpload in `tests/contract/ovh_multipart_init_test.go`
+- [X] **T010** [P] Contract test for OVH S3 UploadPart in `tests/contract/ovh_upload_part_test.go`
+- [X] **T011** [P] Contract test for OVH S3 CompleteMultipartUpload in `tests/contract/ovh_complete_multipart_test.go`
+- [X] **T012** [P] Contract test for OVH S3 HeadObject (ETag verification) in `tests/contract/ovh_head_test.go`
+- [X] **T013** [P] Contract test for OVH Cold Tier migration in `tests/contract/ovh_coldtier_test.go`
+- [X] **T014** [P] Contract test for Vault KMS key retrieval in `tests/contract/kms_vault_test.go`
 
 ### Integration Tests [P] - All Parallel (from quickstart.md)
 - [ ] **T015** [P] Integration test: Create and execute archive plan workflow in `tests/integration/archive_workflow_test.go`
